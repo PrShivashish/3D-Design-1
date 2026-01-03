@@ -21,6 +21,10 @@ let internalTime = getTime();
 let windowManager;
 let initialized = false;
 
+// Audio variables
+let audioPlayer;
+let isPlaying = false;
+
 // get time in seconds since beginning of the day (so that all windows use the same time)
 function getTime ()
 {
@@ -58,11 +62,56 @@ else
 		setTimeout(() => {
 			setupScene();
 			setupWindowManager();
+			setupAudioControls();
 			resize();
 			updateWindowShape(false);
 			render();
 			window.addEventListener('resize', resize);
 		}, 500)	
+	}
+
+	function setupAudioControls ()
+	{
+		audioPlayer = document.getElementById('audioPlayer');
+		const playPauseBtn = document.getElementById('playPauseBtn');
+		const volumeControl = document.getElementById('volumeControl');
+		const volumeValue = document.getElementById('volumeValue');
+
+		// Set initial volume
+		audioPlayer.volume = 0.5;
+
+		// Play/Pause button
+		playPauseBtn.addEventListener('click', () => {
+			if (isPlaying) {
+				audioPlayer.pause();
+				playPauseBtn.textContent = '▶️ Play Music';
+				playPauseBtn.classList.remove('playing');
+				isPlaying = false;
+			} else {
+				audioPlayer.play().catch(err => {
+					console.log('Audio play failed:', err);
+				});
+				playPauseBtn.textContent = '⏸️ Pause Music';
+				playPauseBtn.classList.add('playing');
+				isPlaying = true;
+			}
+		});
+
+		// Volume control
+		volumeControl.addEventListener('input', (e) => {
+			const volume = e.target.value / 100;
+			audioPlayer.volume = volume;
+			volumeValue.textContent = e.target.value;
+		});
+
+		// Auto-play on first user interaction
+		document.addEventListener('click', () => {
+			if (!isPlaying && audioPlayer.paused) {
+				audioPlayer.play().catch(err => {
+					console.log('Auto-play prevented:', err);
+				});
+			}
+		}, { once: true });
 	}
 
 	function setupScene ()
@@ -137,6 +186,16 @@ else
 		}
 	}
 
+	function getAudioIntensity ()
+	{
+		// Return a value between 0 and 1 based on whether audio is playing
+		// This creates a pulsing effect when music is playing
+		if (isPlaying && audioPlayer && !audioPlayer.paused) {
+			return 0.5 + Math.sin(getTime() * 3) * 0.5;
+		}
+		return 0;
+	}
+
 	function updateWindowShape (easing = true)
 	{
 		// storing the actual offset in a proxy that we update against in the render function
@@ -163,6 +222,8 @@ else
 
 		let wins = windowManager.getWindows();
 
+		// Get audio intensity for visual effects
+		let audioIntensity = getAudioIntensity();
 
 		// loop through all our cubes and update their positions based on current window positions
 		for (let i = 0; i < cubes.length; i++)
@@ -175,8 +236,19 @@ else
 
 			cube.position.x = cube.position.x + (posTarget.x - cube.position.x) * falloff;
 			cube.position.y = cube.position.y + (posTarget.y - cube.position.y) * falloff;
-			cube.rotation.x = _t * .5;
-			cube.rotation.y = _t * .3;
+			
+			// Add audio-reactive rotation speed
+			let rotationSpeed = isPlaying ? 1.0 + audioIntensity * 0.5 : 1.0;
+			cube.rotation.x = _t * .5 * rotationSpeed;
+			cube.rotation.y = _t * .3 * rotationSpeed;
+			
+			// Add subtle scale pulsing when music is playing
+			if (isPlaying) {
+				let scale = 1.0 + audioIntensity * 0.1;
+				cube.scale.set(scale, scale, scale);
+			} else {
+				cube.scale.set(1, 1, 1);
+			}
 		};
 
 		renderer.render(scene, camera);

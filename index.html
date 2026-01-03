@@ -11,10 +11,68 @@
 			padding: 0;
 		}
 
+		#audioControls {
+			position: fixed;
+			bottom: 20px;
+			right: 20px;
+			background: rgba(0, 0, 0, 0.7);
+			padding: 15px;
+			border-radius: 10px;
+			color: white;
+			font-family: Arial, sans-serif;
+			z-index: 1000;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			min-width: 250px;
+		}
+
+		#audioControls button {
+			background: rgba(255, 255, 255, 0.2);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			color: white;
+			padding: 8px 15px;
+			border-radius: 5px;
+			cursor: pointer;
+			transition: all 0.3s;
+		}
+
+		#audioControls button:hover {
+			background: rgba(255, 255, 255, 0.3);
+		}
+
+		#audioControls button.playing {
+			background: rgba(0, 255, 0, 0.3);
+		}
+
+		#volumeControl {
+			width: 100%;
+		}
+
+		.songTitle {
+			font-size: 14px;
+			font-weight: bold;
+			text-align: center;
+			margin-bottom: 5px;
+		}
+
 	</style>
 </head>
 <body>
 	
+	<div id="audioControls">
+		<div class="songTitle">🎵 Music Player</div>
+		<button id="playPauseBtn">▶️ Play Music</button>
+		<div>
+			<label for="volumeControl">Volume: <span id="volumeValue">50</span>%</label>
+			<input type="range" id="volumeControl" min="0" max="100" value="50">
+		</div>
+	</div>
+
+	<audio id="audioPlayer" loop>
+		<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+	</audio>
+
 	<script type="module" src="main.js"></script>
 </body>
 </html>
